@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPU Scheduling Simulator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Floating Particles Background -->
+        <div class="floating-particles"></div>
+        
+        <!-- Sidebar -->
+        <div class="sidebar glass-sidebar">
+            <div class="sidebar-header">
+                <h1 class="app-title">
+                    <i class="fas fa-microchip"></i>
+                    CPU Scheduler
+                </h1>
+                <p class="app-subtitle">Algorithm Simulator & Analyzer</p>
+            </div>
+
+            <!-- Algorithm Selection -->
+            <div class="section">
+                <h3 class="section-title">Select Algorithm</h3>
+                <div class="algorithm-selector">
+                    <div class="radio-group">
+                        <input type="radio" id="fcfs" name="algorithm" value="fcfs" checked>
+                        <label for="fcfs">
+                            <span class="radio-text">First Come First Serve (FCFS)</span>
+                            <i class="fas fa-info-circle info-icon" data-tooltip="Non-preemptive algorithm that serves processes in arrival order"></i>
+                        </label>
+                        
+                        <input type="radio" id="sjf" name="algorithm" value="sjf">
+                        <label for="sjf">
+                            <span class="radio-text">Shortest Job First (SJF)</span>
+                            <i class="fas fa-info-circle info-icon" data-tooltip="Selects process with minimum burst time"></i>
+                        </label>
+                        
+                        <input type="radio" id="priority" name="algorithm" value="priority">
+                        <label for="priority">
+                            <span class="radio-text">Priority Scheduling</span>
+                            <i class="fas fa-info-circle info-icon" data-tooltip="Executes processes based on priority values"></i>
+                        </label>
+                        
+                        <input type="radio" id="rr" name="algorithm" value="rr">
+                        <label for="rr">
+                            <span class="radio-text">Round Robin (RR)</span>
+                            <i class="fas fa-info-circle info-icon" data-tooltip="Time-sharing algorithm with fixed time quantum"></i>
+                        </label>
+                        
+                        <input type="radio" id="srtf" name="algorithm" value="srtf">
+                        <label for="srtf">
+                            <span class="radio-text">Shortest Remaining Time First (SRTF)</span>
+                            <i class="fas fa-info-circle info-icon" data-tooltip="Preemptive version of SJF algorithm"></i>
+                        </label>
+                    </div>
+                    
+                    <div class="time-quantum-section" id="timeQuantumSection" style="display: none;">
+                        <label for="timeQuantum">Time Quantum</label>
+                        <input type="number" id="timeQuantum" value="2" min="1" max="10">
+                    </div>
+                </div>
+            </div>
+
+            <!-- File Upload -->
+            <div class="section">
+                <h3 class="section-title">Add Processes</h3>
+                <div class="upload-zone" id="uploadZone">
+                    <input type="file" id="fileInput" accept=".csv,.json,.txt,.xlsx,.xls,.pdf,.docx,.py,.jpg,.jpeg,.png,.mp4,.avi,.mov" style="display: none;">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <div class="multi-format-badge">Multi-Format</div>
+                    </div>
+                    <p class="upload-text">Upload Any File Format</p>
+                    <p class="upload-subtext">Supports documents, images, videos, code files and more</p>
+                </div>
+                
+                <div class="file-types-info">
+                    <p class="file-types-title">📁 Supported File Types:</p>
+                    <div class="file-types-grid">
+                        <div>
+                            <span class="file-type-label documents">Documents:</span>
+                            <div>PDF, DOCX, TXT, CSV, JSON</div>
+                        </div>
+                        <div>
+                            <span class="file-type-label spreadsheets">Spreadsheets:</span>
+                            <div>XLSX, XLS</div>
+                        </div>
+                        <div>
+                            <span class="file-type-label media">Media:</span>
+                            <div>JPG, PNG, MP4, AVI</div>
+                        </div>
+                        <div>
+                            <span class="file-type-label code">Code:</span>
+                            <div>Python (.py)</div>
+                        </div>
+                    </div>
+                    <div class="smart-processing-info">
+                        <strong>Smart Processing:</strong> Files are intelligently analyzed to extract process data based on content type and structure.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Process Entry -->
+            <div class="section">
+                <h3 class="section-title">Manual Entry</h3>
+                <form id="processForm" class="process-form">
+                    <div class="form-row">
+                        <input type="text" id="processId" placeholder="Process ID" required>
+                        <input type="number" id="arrivalTime" placeholder="Arrival Time" value="0" min="0">
+                    </div>
+                    <div class="form-row">
+                        <input type="number" id="burstTime" placeholder="Burst Time" required min="1">
+                        <input type="number" id="priority" placeholder="Priority" value="0" min="0">
+                    </div>
+                    <button type="submit" class="btn btn-gradient-primary">
+                        <i class="fas fa-plus"></i>
+                        Add Process
+                    </button>
+                </form>
+            </div>
+
+            <!-- Simulation Controls -->
+            <div class="section">
+                <h3 class="section-title">Simulation Controls</h3>
+                <div class="control-buttons">
+                    <button id="runBtn" class="btn btn-gradient-primary">
+                        <i class="fas fa-play"></i>
+                        Run Simulation
+                    </button>
+                    <button id="stepBtn" class="btn btn-outline">
+                        <i class="fas fa-step-forward"></i>
+                        Step Through
+                    </button>
+                    <button id="resetBtn" class="btn btn-outline">
+                        <i class="fas fa-redo"></i>
+                        Reset
+                    </button>
+                </div>
+                
+                <div class="speed-control">
+                    <label>Simulation Speed</label>
+                    <input type="range" id="speedSlider" min="1" max="10" value="5">
+                    <div class="speed-labels">
+                        <span>Slow</span>
+                        <span>Fast</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs glass-card">
+                <button class="tab-btn active" data-tab="visualization">
+                    <i class="fas fa-chart-gantt"></i>
+                    Visualization
+                </button>
+                <button class="tab-btn" data-tab="metrics">
+                    <i class="fas fa-chart-line"></i>
+                    Performance Metrics
+                </button>
+                <button class="tab-btn" data-tab="comparison">
+                    <i class="fas fa-balance-scale"></i>
+                    Algorithm Comparison
+                </button>
+                <button class="tab-btn" data-tab="queue">
+                    <i class="fas fa-list"></i>
+                    Process Queue
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Visualization Tab -->
+                <div id="visualization" class="tab-panel active">
+                    <!-- Status Cards -->
+                    <div class="status-cards">
+                        <div class="status-card metrics-card">
+                            <h4>Current Process</h4>
+                            <div class="status-info">
+                                <div class="info-row">
+                                    <span>Process ID:</span>
+                                    <span id="currentProcessId">None</span>
+                                </div>
+                                <div class="info-row">
+                                    <span>Remaining Time:</span>
+                                    <span id="remainingTime">0</span>
+                                </div>
+                                <div class="info-row">
+                                    <span>Priority:</span>
+                                    <span id="currentPriority">N/A</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="status-card metrics-card">
+                            <h4>Simulation Status</h4>
+                            <div class="status-info">
+                                <div class="info-row">
+                                    <span>Current Time:</span>
+                                    <span id="currentTime">0</span>
+                                </div>
+                                <div class="info-row">
+                                    <span>Completed:</span>
+                                    <span id="completedCount">0/0</span>
+                                </div>
+                                <div class="info-row">
+                                    <span>Status:</span>
+                                    <span id="simulationStatus" class="status-badge">Ready</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="status-card metrics-card">
+                            <h4>Algorithm Info</h4>
+                            <div class="status-info">
+                                <div class="info-row">
+                                    <span>Type:</span>
+                                    <span id="algorithmType">FCFS</span>
+                                </div>
+                                <div class="info-row">
+                                    <span>Preemptive:</span>
+                                    <span id="isPreemptive">No</span>
+                                </div>
+                                <div class="info-row">
+                                    <span>Time Quantum:</span>
+                                    <span id="quantumDisplay">N/A</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gantt Chart -->
+                    <div class="chart-container metrics-card">
+                        <div class="chart-header">
+                            <h3>Gantt Chart</h3>
+                            <button id="exportBtn" class="btn btn-outline">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+                        <div id="ganttChart" class="gantt-chart">
+                            <div class="empty-state">
+                                <i class="fas fa-chart-gantt"></i>
+                                <p>Run a simulation to see the Gantt chart</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Process Details Table -->
+                    <div class="table-container metrics-card">
+                        <h3>Process Details</h3>
+                        <div class="table-wrapper">
+                            <table id="processTable">
+                                <thead>
+                                    <tr>
+                                        <th>Process ID</th>
+                                        <th>Arrival Time</th>
+                                        <th>Burst Time</th>
+                                        <th>Priority</th>
+                                        <th>Start Time</th>
+                                        <th>Finish Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metrics Tab -->
+                <div id="metrics" class="tab-panel">
+                    <div class="metrics-grid">
+                        <div class="metrics-card">
+                            <h3>Average Performance Metrics</h3>
+                            <div class="metrics-list">
+                                <div class="metric-item">
+                                    <span>Average Waiting Time</span>
+                                    <span id="avgWaitingTime" class="metric-value">--</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span>Average Turnaround Time</span>
+                                    <span id="avgTurnaroundTime" class="metric-value">--</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span>Average Response Time</span>
+                                    <span id="avgResponseTime" class="metric-value">--</span>
+                                </div>
+                                <div class="metric-item">
+                                    <span>CPU Utilization</span>
+                                    <span id="cpuUtilization" class="metric-value">--</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="metrics-card">
+                            <h3>System Throughput</h3>
+                            <div class="throughput-display">
+                                <div id="throughputValue" class="throughput-value">--</div>
+                                <div class="throughput-label">Processes per second</div>
+                                <div class="efficiency-bar">
+                                    <div id="efficiencyProgress" class="progress-bar performance-bar"></div>
+                                </div>
+                                <div class="efficiency-label">Efficiency: <span id="efficiencyText">0%</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Individual Process Metrics -->
+                    <div class="table-container metrics-card">
+                        <h3>Individual Process Metrics</h3>
+                        <div class="table-wrapper">
+                            <table id="metricsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Process</th>
+                                        <th>Waiting Time</th>
+                                        <th>Turnaround Time</th>
+                                        <th>Response Time</th>
+                                        <th>Normalized TAT</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison Tab -->
+                <div id="comparison" class="tab-panel">
+                    <div id="bestAlgorithmCard" class="best-algorithm-card" style="display: none;">
+                        <div class="best-algorithm-header">
+                            <i class="fas fa-trophy"></i>
+                            <h3>Recommended Algorithm</h3>
+                        </div>
+                        <div class="best-algorithm-content">
+                            <div>
+                                <h4 id="bestAlgorithmName">--</h4>
+                                <p>Best performance for your process workload with optimal balance of metrics</p>
+                            </div>
+                            <div class="score-display">
+                                <div id="bestAlgorithmScore" class="score-value">0/100</div>
+                                <div class="score-label">Performance Score</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Comparison Charts -->
+                    <div class="comparison-charts metrics-card">
+                        <h3>Performance Comparison</h3>
+                        <div id="comparisonCharts" class="charts-grid">
+                            <div class="empty-state">
+                                <i class="fas fa-balance-scale"></i>
+                                <p>Run a simulation to see algorithm comparisons</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Comparison Table -->
+                    <div class="table-container metrics-card">
+                        <div class="table-header">
+                            <h3>Detailed Algorithm Comparison</h3>
+                            <button id="exportComparisonBtn" class="btn btn-outline">
+                                <i class="fas fa-download"></i>
+                                Export Results
+                            </button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="comparisonTable">
+                                <thead>
+                                    <tr>
+                                        <th>Algorithm</th>
+                                        <th>Avg Waiting Time</th>
+                                        <th>Avg TAT</th>
+                                        <th>Avg Response Time</th>
+                                        <th>CPU Utilization</th>
+                                        <th>Throughput</th>
+                                        <th>Overall Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Queue Tab -->
+                <div id="queue" class="tab-panel">
+                    <div class="queue-grid">
+                        <div class="queue-section metrics-card">
+                            <h3>Ready Queue</h3>
+                            <div id="readyQueue" class="process-queue">
+                                <div class="empty-state">
+                                    <i class="fas fa-list"></i>
+                                    <p>No processes in queue</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="queue-section metrics-card">
+                            <h3>Running & Completed</h3>
+                            <div id="runningCompleted" class="process-queue">
+                                <div class="empty-state">
+                                    <i class="fas fa-tasks"></i>
+                                    <p>No running or completed processes</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Process Timeline -->
+                    <div class="timeline-container metrics-card">
+                        <h3>Process Timeline</h3>
+                        <div id="processTimeline" class="timeline">
+                            <div class="empty-state">
+                                <i class="fas fa-clock"></i>
+                                <p>Run a simulation to see the process timeline</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notifications" class="notifications"></div>
+    
+    <!-- Tooltip -->
+    <div id="tooltip" class="tooltip"></div>
+
+    <script src="scheduler.js"></script>
+</body>
+</html>
