@@ -299,6 +299,4 @@ For questions, issues, or suggestions:
 
 ---
 
-**Built with ❤️ for OS students and scheduling enthusiasts**
 
-Last Updated: November 2025
